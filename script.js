@@ -386,36 +386,41 @@ function renderProducts() {
     : "";
 
   const filtered = products
-  .filter(product => {
-    const matchesCategory =
-      productCategory === "Semua" ||
-      product.category === productCategory;
+    .filter(product => {
+      const matchesCategory =
+        activeCategory === "Semua Produk" ||
+        product.category === activeCategory;
 
-    const keyword = productSearch.toLowerCase();
+      const matchesSearch =
+        !term ||
+        String(product.name || "")
+          .toLowerCase()
+          .includes(term) ||
+        String(product.description || "")
+          .toLowerCase()
+          .includes(term);
 
-    const matchesSearch =
-      !keyword ||
-      String(product.name || "").toLowerCase().includes(keyword) ||
-      String(product.description || "").toLowerCase().includes(keyword);
+      return matchesCategory && matchesSearch;
+    })
+    .sort((a, b) => {
+      const stockA = Number(a.stock || 0);
+      const stockB = Number(b.stock || 0);
 
-    return matchesCategory && matchesSearch;
-  })
-  .sort((a, b) => {
-    const stockA = Number(a.stock || 0);
-    const stockB = Number(b.stock || 0);
+      // Produk yang masih tersedia selalu di atas
+      if (stockA > 0 && stockB <= 0) return -1;
+      if (stockA <= 0 && stockB > 0) return 1;
 
-    // Produk yang masih ada stok selalu di atas
-    if (stockA > 0 && stockB <= 0) return -1;
-    if (stockA <= 0 && stockB > 0) return 1;
+      // Yang sama-sama tersedia / sold out
+      // tetap mengikuti urutan database
+      return 0;
+    });
 
-    // Kalau sama-sama tersedia / sama-sama habis,
-    // pertahankan urutan aslinya
-    return 0;
-  });
+  const grid = $("product-grid");
 
+  if (!grid) return;
 
-  $("product-grid").innerHTML = list.length
-    ? list.map(product => {
+  grid.innerHTML = filtered.length
+    ? filtered.map(product => {
 
         const stock = Number(product.stock || 0);
         const soldOut = stock <= 0;
@@ -455,7 +460,6 @@ function renderProducts() {
                 ${safeText(product.emoji || "🍪")}
               </span>
 
-
               ${
                 soldOut
                   ? `
@@ -474,7 +478,6 @@ function renderProducts() {
 
             </div>
 
-
             <div class="product-info">
 
               <span class="category-name">
@@ -491,7 +494,6 @@ function renderProducts() {
                   "Jajanan pilihan Shinchan Store"
                 )}
               </p>
-
 
               <div class="product-bottom">
 
@@ -512,7 +514,6 @@ function renderProducts() {
                   </span>
 
                 </div>
-
 
                 <button
                   class="add-btn"
@@ -539,8 +540,7 @@ function renderProducts() {
       </div>
     `;
 
-
-  $("product-grid")
+  grid
     .querySelectorAll("[data-add]:not([disabled])")
     .forEach(button => {
       button.onclick = () =>
