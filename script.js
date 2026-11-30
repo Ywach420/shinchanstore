@@ -385,18 +385,32 @@ function renderProducts() {
     ? search.value.trim().toLowerCase()
     : "";
 
-  const list = products.filter(product => {
-
+  const filtered = products
+  .filter(product => {
     const matchesCategory =
-      activeCategory === "Semua Produk" ||
-      product.category === activeCategory;
+      productCategory === "Semua Produk" ||
+      product.category === productCategory;
 
-    const searchableText =
-      `${product.name} ${product.category} ${product.description || ""}`
-        .toLowerCase();
+    const keyword = productSearch.toLowerCase();
 
-    return matchesCategory &&
-      searchableText.includes(term);
+    const matchesSearch =
+      !keyword ||
+      String(product.name || "").toLowerCase().includes(keyword) ||
+      String(product.description || "").toLowerCase().includes(keyword);
+
+    return matchesCategory && matchesSearch;
+  })
+  .sort((a, b) => {
+    const stockA = Number(a.stock || 0);
+    const stockB = Number(b.stock || 0);
+
+    // Produk yang masih ada stok selalu di atas
+    if (stockA > 0 && stockB <= 0) return -1;
+    if (stockA <= 0 && stockB > 0) return 1;
+
+    // Kalau sama-sama tersedia / sama-sama habis,
+    // pertahankan urutan aslinya
+    return 0;
   });
 
 
