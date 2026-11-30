@@ -50,8 +50,8 @@ const categories = [
     image: "./assets/categories/minuman.png"
   },
   {
-    name: "Bumbu Dapur",
-    emoji: "🧂",
+    name: "Obat-obatan",
+    emoji: "💊",
     image: "./assets/categories/bumbu-dapur.png"
   }
 ];
@@ -134,12 +134,12 @@ const demoProducts = [
   },
   {
     id: "demo8",
-    name: "Bumbu Racik Serbaguna",
-    category: "Bumbu Dapur",
+    name: "Panadol Biru",
+    category: "Obat-obatan",
     price: 4000,
     stock: 22,
-    emoji: "🧂",
-    description: "Praktis untuk masakan",
+    emoji: "💊",
+    description: "Obat meredahkan Sakit Kepala",
     badge: ""
   }
 ];
