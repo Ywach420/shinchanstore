@@ -388,7 +388,7 @@ function renderProducts() {
   const filtered = products
   .filter(product => {
     const matchesCategory =
-      productCategory === "Semua Produk" ||
+      productCategory === "Semua" ||
       product.category === productCategory;
 
     const keyword = productSearch.toLowerCase();
